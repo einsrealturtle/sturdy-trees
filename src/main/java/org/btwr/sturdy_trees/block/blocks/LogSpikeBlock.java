@@ -3,6 +3,8 @@ package org.btwr.sturdy_trees.block.blocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
@@ -14,7 +16,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
-public class LogSpikeBlock extends LogStrippedBlock {
+public class LogSpikeBlock extends AbstractLogBlock {
 
     public static final DirectionProperty FACING = Properties.FACING;
     public static final BooleanProperty CONNECTED = BooleanProperty.of("connected");
@@ -31,19 +33,18 @@ public class LogSpikeBlock extends LogStrippedBlock {
     }
 
     @Override
-    protected void tryConvert(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    protected void convertBlock(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         int breakLevel = state.get(VARIATION);
         if (breakLevel >= 2) {
             return;
         }
         world.setBlockState(pos, getStateWithProperties(state.with(VARIATION, breakLevel + 1)));
-        //this.playSoundsOnBreak(world, pos, state, player);
     }
 
     @Override
     protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         Direction facing = state.get(FACING);
-        // Connect a spike block to neighbours if the axis or the facing of the spike match the neighbour's respective orientation method
+        // Connect to neighbours if the axis or the facing of the spike match the neighbour's respective orientation method
         if (direction == facing || direction.getAxis() == facing.getAxis()) {
             boolean connected = isTouchingSide(world, neighborPos, facing.getOpposite());
             return state.with(CONNECTED, connected);
@@ -68,17 +69,14 @@ public class LogSpikeBlock extends LogStrippedBlock {
         return minTouch >= 1.0;
     }
 
-
     @Override
     protected int getOutlineOffset() {
         return 2;
     }
 
-    @Override
-    protected void playSoundsOnBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (state.get(VARIATION) == 1) {
-            this.playSpecialBreakSound(world, pos, player);
-        }
-    }
 
+    @Override
+    public int getMaxVariation() {
+        return 2;
+    }
 }

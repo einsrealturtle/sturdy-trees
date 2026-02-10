@@ -37,6 +37,9 @@ public final class SturdyTreesTags {
 
         public static final TagKey<Item> BARK_ITEMS = registerTag("bark_items");
 
+        // Tools that are effective on stump blocks (being able to mine them faster, because they are super tough otherwise)
+        public static final TagKey<Item> STUMP_EFFECTIVE = registerTag("stump_effective");
+
         private static TagKey<Item> registerTag(String id) {
             return TagKey.of(RegistryKeys.ITEM, Identifier.of(SturdyTreesMod.MOD_ID, id));
         }
